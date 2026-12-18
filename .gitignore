@@ -1,0 +1,7 @@
+# Ce dépôt est PUBLIC : aucune donnée personnelle de Théo ni de Hugo.
+# Les réponses de Théo (blessures, jours, etc.) restent sur le PC de Hugo.
+docs/reponses-theo.md
+# État local du script de la montre (ce qui est déjà envoyé sur Garmin)
+routine/garmin-etat-theo.json
+.claude/settings.local.json
+node_modules/

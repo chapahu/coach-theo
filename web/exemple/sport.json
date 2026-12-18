@@ -1,0 +1,29 @@
+{
+  "_note": "Exemple inventé pour tester la page (?demo). Les vraies données de Théo sont dans le dépôt privé coach-theo-data.",
+  "updated_at": "2026-12-18T07:05:00+01:00",
+  "course": { "nom": "HOKA Semi de Paris", "date": "2027-03-07", "depart": "09:00", "objectif": "1h38" },
+  "prediction": { "semi": "1:39:40", "10k": "45:10", "5k": "21:40" },
+  "vo2max": [{ "date": "2026-10-20", "valeur": 50 }, { "date": "2026-11-10", "valeur": 50.5 }, { "date": "2026-11-30", "valeur": 51 }, { "date": "2026-12-16", "valeur": 51.5 }],
+  "courses": ["2026-11-28", "2026-12-01", "2026-12-04", "2026-12-06", "2026-12-09", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-17"],
+  "efforts": [
+    { "id": 1, "date": "2026-12-17", "sport": "Course à pied", "titre": "Longchamp, footing + lignes droites", "distance_km": 7.2, "duree": "39:30", "allure": "5:29/km", "denivele": 18, "fc": 144, "splits": ["5:41", "5:35", "5:33", "5:30", "5:28", "5:22", "5:05"], "analyse": "Footing propre, FC à 144 de moyenne, pile dans ta zone. Les lignes droites étaient vives sans t'essouffler.\n\nGarde ce calme sur les footings : c'est là que se construit ton semi." },
+    { "id": 2, "date": "2026-12-15", "sport": "Course à pied", "titre": "Piste, 10 × 200 m", "distance_km": 9.1, "duree": "47:20", "allure": "5:12/km", "denivele": 6, "fc": 151, "splits": ["5:40", "5:38", "5:30", "4:10", "4:15", "4:12", "4:20", "5:45", "5:40"], "analyse": "Les 200 m en 40 à 42 secondes, réguliers du premier au dernier. Bonne récup en marchant.\n\nTu peux partir un poil plus vite sur les deux premiers." },
+    { "id": 3, "date": "2026-12-14", "sport": "Course à pied", "titre": "Longchamp, footing", "distance_km": 6.1, "duree": "34:10", "allure": "5:36/km", "fc": 141, "analyse": "Footing tranquille, rien à dire. Le cœur est bien resté bas." }
+  ],
+  "run": {
+    "coach": { "ecrit_le": "2026-12-18T07:05:00+01:00", "accroche": "Bienvenue dans le plan : on démarre en semaine de récup, c'est parfait.", "texte": "Bienvenue dans le plan : on démarre en semaine de récup, c'est parfait.\n\nJ'ai lu ton Garmin : 25 km par semaine en moyenne sur le dernier mois, VO2 max à 51,5, semi prédit en 1:39:40. On vise 1h38, ambitieux mais réaliste.\n\nCette semaine, tu cours au cœur sur les footings : 145 bpm, pas plus. On fera le point après le test 5 km de S6." },
+    "test": { "distance": 5000, "temps": "21:40", "date": "2026-12-18", "ecrit_le": "2026-12-18T07:05:00+01:00", "source": "estimation", "pourquoi": "prédiction Garmin du 5 km et meilleurs temps de novembre" },
+    "objectif": { "temps": "1:38:00", "date": "2026-12-18", "ecrit_le": "2026-12-18T07:05:00+01:00", "pourquoi": "Semi prédit en 1:39:40, VO2 max en hausse et 25 km/semaine : 1h38 en 11 semaines est ambitieux mais faisable." },
+    "ef_bpm": { "bas": 134, "haut": 156, "cible": 145, "pourquoi": "Seuil lactique Garmin à 176 bpm : plafond à 89 %.", "ecrit_le": "2026-12-18T07:05:00+01:00" },
+    "chaussures": { "B": "Nike Pegasus 41", "N": "Adidas Boston 12" },
+    "seances": {
+      "2026-12-14": { "statut": "fait", "realise": "6,1 km · footing à 141 bpm." },
+      "2026-12-15": { "statut": "fait", "realise": "9,1 km · 10 × 200 m en 41 s de moyenne." },
+      "2026-12-17": { "statut": "fait", "realise": "7,2 km · footing et 6 lignes droites." },
+      "2026-12-19": { "conseil": "Reste à 145 bpm, même si ça te paraît lent.", "conseil_detail": "Pars très doucement les 10 premières minutes.\n\nSi le cœur monte au-dessus de 156, marche 30 secondes." },
+      "2026-12-20": { "statut": "adapté", "changement": "Sortie longue 10 km à 5:40–6:00/km. Pourquoi : tu arrives dans le plan, on ne saute pas directement à 12 km.", "garmin": "Sortie longue 10 km à {E}", "type": "SL", "km": 10 }
+    },
+    "semaines": { "S4": "Première semaine avec le coach : on reste facile et on apprend à courir au cœur." },
+    "reponse": { "note_id": "2026-12-16T18:00:00.000Z", "ecrit_le": "2026-12-16T19:05:00+01:00", "note": "Je ne peux pas courir le dimanche matin.", "changements": ["Dim 20/12 : sortie longue l'après-midi, raccourcie à 10 km."], "message": "Pas de souci, l'après-midi fait très bien l'affaire." }
+  }
+}

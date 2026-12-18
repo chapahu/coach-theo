@@ -1,0 +1,18 @@
+/* Coach Théo : ce qui s'ajoute au CSS de la page Course de PYL (style.css) */
+/* Pas de barre d'onglets : seulement la place du bas de l'iPhone ; le ciel passe sous la barre d'état */
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.sky-in { top: calc(18px + env(safe-area-inset-top, 0px)); }
+.sky.sp { height: calc(230px + env(safe-area-inset-top, 0px)); }
+.sky.sp .sky-svg { height: calc(230px + env(safe-area-inset-top, 0px)); }
+.cx-subh { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }
+.cxp-in { padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Écran du jeton */
+.ct-setup .cx-help { margin: 8px 0 12px; }
+.ct-input { width: 100%; font: 500 16px/1.3 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.ct-input:focus { outline: none; border-color: var(--accent); }
+.ct-save { margin-top: 12px; width: 100%; }
+/* Le coach n'est pas encore passé */
+.ct-wait { margin-bottom: 10px; }
+.ct-wait p { margin: 6px 0 0 !important; font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* Liens discrets du bas (Actualiser, Changer de jeton) */
+.ct-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
