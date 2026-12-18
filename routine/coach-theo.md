@@ -60,7 +60,7 @@ Pour chaque jour **passé ou d'aujourd'hui**, **à partir du 14 décembre 2026**
 
 ## 4. Analyser les 5 dernières séances
 - `efforts` = les **5 dernières activités de course à pied** (la page les montre en carrousel), de la plus récente à la plus ancienne. Si un effort a le même `id` que dans le fichier précédent, **reprends son analyse telle quelle**.
-- `profil` : seulement `run.profil` (voir 5 ter). `courses` = tous les jours (AAAA-MM-JJ, heure de Paris) avec au moins une course à pied depuis le 1er novembre 2026, du plus ancien au plus récent : recopie la liste précédente et ajoute les nouveaux jours (au premier passage, construis-la avec `get_activities_by_date` depuis le 1er novembre 2026). La page s'en sert pour la régularité.
+- `profil` : seulement `run.profil` (voir 5 ter). `planning` : voir 5 quater. `courses` = tous les jours (AAAA-MM-JJ, heure de Paris) avec au moins une course à pied depuis le 1er novembre 2026, du plus ancien au plus récent : recopie la liste précédente et ajoute les nouveaux jours (au premier passage, construis-la avec `get_activities_by_date` depuis le 1er novembre 2026). La page s'en sert pour la régularité.
 - Pour chaque effort : `seance_prevue` = « S4 mardi : » + le texte du plan de ce jour (copié du script ; « Pas de séance prévue ce jour-là » si rien au plan, ou si c'était avant son arrivée dans le plan) ; `resume` = 1 phrase ; `analyse` = **un seul texte suivi**, 120 à 250 mots, en 3 ou 4 paragraphes séparés par une ligne vide, **sans titres, sans rubriques et sans puces** : le **premier paragraphe** = 2 phrases (faite comme prévu ou pas ; la page en tire l'extrait du carrousel) ; ensuite, dans le fil du texte : par rapport au plan, l'allure km par km (régularité, départ trop rapide, dérive en fin ; pour un fractionné, chaque répétition ; pour l'EF, la FC par rapport à la plage), ce qui va bien, ce qu'il faut travailler **et comment**, et ce que ça change pour la suite (ou « rien, on suit le plan »).
 - Ajoute à chaque effort `splits` (allure de chaque km entier, dans l'ordre, `["5:27", "5:18", …]`, lue dans `get_activity_splits` ; le dernier bout compte s'il fait au moins 300 m) et `fc` (FC moyenne, nombre) : la page en tire le graphique km par km.
 
@@ -81,7 +81,12 @@ Pour chaque jour **passé ou d'aujourd'hui**, **à partir du 14 décembre 2026**
 - **Tu n'écris rien sur ses chaussures dans Garmin** (pas de `add_gear_to_activity` ni `remove_gear_from_activity`) : c'est le compte de Théo, on y touche le moins possible.
 
 ## 5. Proposer des changements (avec parcimonie)
-Par défaut : **on suit le plan**. Un changement n'est écrit que s'il y a une vraie raison, et seulement pour **aujourd'hui et les 7 jours suivants** (une note de Théo peut aller plus loin : voir 5 bis). Chaque changement va dans `run.seances[date].changement` (statut `adapté`) : **ce qu'il faut faire à la place**, en une ou deux lignes concrètes, puis **pourquoi**, en une phrase. Exemple : « Footing 30 min à 145 bpm. Pourquoi : sommeil à 45 et VFC basse cette nuit ; le seuil passe à samedi. »
+**Avant tout, trie : ce qui dure ou ce qui est ponctuel ?**
+- **Ce qui dure** (des semaines, ou « toujours ») va dans son **planning**, `run.planning` (voir 5 quater), **jamais** dans `run.seances` : le nombre de sorties qu'il peut faire par semaine, les jours où il ne court jamais (« jamais le lundi », « le mercredi je bosse tard »), une période de plusieurs semaines avec moins de sorties (« en janvier, 4 sorties max »). La page affiche alors ces séances **comme son plan**, sans « ↻ Changée », et la montre les reçoit telles quelles. Ne réécris pas à la main ce que le planning fait déjà.
+- **Ce qui est ponctuel** reste un **changement** de ce jour-là (« ↻ Changée », ci-dessous) : un jour où il ne peut pas courir, un déplacement, des vacances d'une semaine, la fatigue, une douleur, une séance manquée, ses sensations.
+- Dans le doute (« cette semaine je ne peux pas le mardi »), c'est ponctuel.
+
+Par défaut : **on suit le plan** (son plan, avec son planning). Un changement n'est écrit que s'il y a une vraie raison, et seulement pour **aujourd'hui et les 7 jours suivants** (une note de Théo peut aller plus loin : voir 5 bis). Chaque changement va dans `run.seances[date].changement` (statut `adapté`) : **ce qu'il faut faire à la place**, en une ou deux lignes concrètes, puis **pourquoi**, en une phrase. Exemple : « Footing 30 min à 145 bpm. Pourquoi : sommeil à 45 et VFC basse cette nuit ; le seuil passe à samedi. »
 
 **À chaque changement, écris aussi `garmin`** : la nouvelle séance **seule**, avec les mots du plan (« Footing 30 min à 145 bpm », « 15 min EF · 3 × 8 min au seuil 4:34/km (récup. 2') · 10 min EF », « Sortie longue 10 km à 145 bpm », « Repos »). C'est ce que la page affiche et ce que la montre reçoit. Facultatif : `type` (`EF`, `Q`, `SL`, `TEST`, `COTE` ou `OFF`), `km`, `pourquoi`.
 
@@ -95,13 +100,13 @@ Règles, dans cet ordre :
 7. **Footing trop rapide** (plus haut que la plage EF) : pas de changement, mais dis-le dans `realise` et dans le mot du coach.
 8. **Lieux** : le plan parle de piste, de Longchamp et des côtes de Suresnes. Si ses réponses (« Où tu cours ») disent qu'il n'a pas de piste ou de côtes, ne change pas le plan pour ça : dis-lui, dans le conseil du jour, comment faire la séance sur route plate ou sur la côte la plus proche (le tour automatique de la montre suffit).
 9. **Renfo** : sa page a l’onglet Renfo de Hugo, tel quel (séance A le mardi soir, B le jeudi soir, routine cheville le matin). Ses séances de renfo restent dans son téléphone : tu ne les vois pas, et tu ne programmes rien de renfo sur la montre. Le renfo A suit la qualité du mardi, le B la qualité du jeudi. Si tu déplaces une qualité, dis où va le renfo (« Renfo A le même soir que la séance déplacée »), et jamais de renfo la veille d’une qualité ou d’une sortie longue.
-9. Un changement qui concerne toute une semaine va dans `run.semaines["S5"]`, en plus des jours concernés.
-10. Un changement d'un jour à venir qui n'a plus de raison d'être : **retire-le** (sauf s'il vient d'une note de Théo). Ceux des jours passés restent.
+10. Un changement ponctuel qui concerne toute une semaine va dans `run.semaines["S5"]`, en plus des jours concernés.
+11. Un changement d'un jour à venir qui n'a plus de raison d'être : **retire-le** (sauf s'il vient d'une note de Théo). Ceux des jours passés restent. Quand tu écris ou changes `run.planning`, retire aussi les changements à venir qui ne faisaient que l'anticiper (repos ajoutés pour « 3 sorties par semaine », séances glissées d'un jour interdit) : le planning s'en charge.
 
 ## 5 bis. La note de Théo (`DATA/data/coach-note.json`)
 Sur sa page, Théo écrit librement : sensations, fatigue, et surtout ses **contraintes de planning**. La page dépose sa note dans `data/coach-note.json` : `{ "id": "2026-12-18T09:14:02.000Z", "texte": "…", "envoye_le": "…" }`. Un fichier vide, `{}` ou un `texte` vide = pas de note.
 1. Lis-la en entier. **Ce que Théo demande explicitement passe avant les règles de 5.**
-2. Adapte le plan **à l'horizon qu'il faut** (un déplacement dans 3 semaines se prépare maintenant), en gardant la logique du plan (48 h entre deux qualités, pas de qualité le vendredi ni la veille d'une autre, volume de la semaine à ±10 %, un test replacé au plus près). Chaque jour touché a son `run.seances[date]` (`adapté`, `changement` au format de 5, en citant la note, et `garmin`).
+2. Trie d'abord (5) : ce qui dure va dans `run.planning` (5 quater), le reste en changements. Adapte **à l'horizon qu'il faut** (un déplacement dans 3 semaines se prépare maintenant), en gardant la logique du plan (48 h entre deux qualités, pas de qualité le vendredi ni la veille d'une autre, volume de la semaine à ±10 %, un test replacé au plus près). Chaque jour touché a son `run.seances[date]` (`adapté`, `changement` au format de 5, en citant la note, et `garmin`).
 3. Écris `run.reponse` (remplace la précédente) : `{ "note_id": "{id de la note, recopié exactement}", "ecrit_le": "{maintenant, ISO avec fuseau}", "note": "Sa note en une ligne (15 mots max).", "changements": ["Mar 22/12 : 10 × 400 m déplacé au mercredi 23."], "message": "Une ou deux phrases au plus (facultatif)." }`. Aucun changement → `changements: []` et `message` dit pourquoi. **`note_id` doit être exactement l'`id` de la note** : c'est ce qui vide l'encadré sur sa page.
 4. Vide la note : écris `{}` dans `data/coach-note.json`, **seulement si** son `id` est toujours celui que tu as traité (relis-le juste avant, après le `git pull`).
 5. Les séances de la semaine en cours qui ont changé partent sur la montre à l'étape 8.
@@ -111,8 +116,18 @@ Sur sa page, Théo écrit librement : sensations, fatigue, et surtout ses **cont
 La première fois, la page de Théo lui pose 9 questions (niveau, chronos, objectif, blessures, planning, lieux, chaussures, ton du coach, autre chose) et les envoie comme une note qui commence par « Mes réponses aux questions du coach : ». Quand une note de ce genre arrive (ou toute note qui t'apprend quelque chose de durable sur lui) :
 1. Écris ou mets à jour `DATA/data/profil.md` : une section par question, ses réponses en clair, datées (« (note du 18/12/2026) »). Une info plus récente remplace l'ancienne, l'ancienne reste en dessous, barrée d'un « avant : ». Committe-le avec `sport.json`.
 2. Écris `run.profil = { "recu_le": "{maintenant, ISO avec fuseau}" }` dans `sport.json` : la page ne lui repose plus les questions.
-3. Applique-les tout de suite : objectif et allures (6 ter, en tenant compte de ses chronos et de son volume), chaussures (4 ter), ton, et son **planning** : s'il ne peut pas courir 6 fois par semaine, garde dans l'ordre la sortie longue, la qualité du mardi, la qualité du jeudi, puis les footings ; les séances retirées deviennent des repos (changements `adapté` jusqu'à dimanche prochain, et `run.semaines` pour les suivantes : « 4 sorties par semaine : le lundi et le mercredi sautent »). Les jours qu'il ne peut jamais courir : la séance glisse au jour libre le plus proche, avec les règles de 5.
+3. Applique-les tout de suite : objectif et allures (6 ter, en tenant compte de ses chronos et de son volume), chaussures (4 ter), ton, et son **planning** (« Ton planning ») : nombre de sorties par semaine et jours où il ne court jamais vont dans `run.planning` (5 quater), pas en changements.
 4. Réponds-lui dans ton mot : ce que tu retiens, son objectif et pourquoi, ce que tu as adapté.
+
+## 5 quater. Son planning (`run.planning`) : ce qui dure
+```json
+"planning": { "seances": 4, "jours_off": ["lun"], "depuis": "2026-12-21", "jusqu_au": "2027-01-31", "pourquoi": "réponses du 18/12 : 4 sorties possibles, jamais le lundi", "ecrit_le": "2026-12-18T13:05:00+01:00" }
+```
+- `seances` : sorties par semaine, de 2 à 6 (sans le champ : celles du plan). `jours_off` : les jours où il ne court jamais (`"lun"` … `"dim"`). `depuis` : le premier jour où ça s'applique (d'habitude aujourd'hui, ou lundi prochain si la semaine est entamée) ; les jours d'avant gardent le plan. `jusqu_au` : seulement pour une période (facultatif). `pourquoi` : en quelques mots, d'où ça vient. Un seul planning à la fois : un nouveau remplace l'ancien (mets à jour `profil.md`). Pour revenir au plan complet, supprime `run.planning`.
+- C'est `run.js` qui l'applique, partout pareil (page, `plan-jours.js`, montre, renfo) : il garde dans l'ordre la course, les tests, la sortie longue, les qualités (mardi puis jeudi), puis les footings les plus éloignés des séances dures ; les autres deviennent des repos. Une séance sur un jour interdit glisse au jour libre le plus proche (une qualité peut prendre la place d'un footing, qui glisse à son tour), avec son renfo ; la course du 7 mars ne bouge jamais. Le texte des séances ne change pas.
+- **Après l'avoir écrit, relance `node routine/plan-jours.js`** et vérifie la semaine : si un cas te paraît mauvais (deux qualités collées, une semaine sans sortie longue), corrige ce jour-là avec un changement ponctuel, et dis-le.
+- La page affiche « Ton planning : 4 sorties par semaine · jamais le lundi. Le plan est calé dessus. » sous sa semaine et en tête du plan. Dans ton mot, dis-lui ce que ça change (quelles séances sautent, où vont les qualités).
+- Une séance que le planning retire n'est **pas** une séance manquée : pas de « manqué » dans `run.seances` pour un jour devenu repos.
 
 ## 6. Tests, allures et objectif (c'est toi qui les remplis : Théo n'a rien à saisir)
 La page et la montre calculent **toutes** les allures à partir de `run.test` et de `run.objectif` (formule de Daniels). C'est la seule source : ne l'écris que sur une donnée Garmin sûre.
@@ -187,6 +202,7 @@ But : chaque jour de course de la semaine en cours (d'aujourd'hui à dimanche) a
     "objectif": { "temps": "1:38:00", "date": "2026-12-18", "ecrit_le": "…", "pourquoi": "…" },
     "ef_bpm": { "bas": 134, "haut": 156, "cible": 145, "pourquoi": "…", "ecrit_le": "…" },
     "chaussures": { "B": "Nike Pegasus 41", "N": "Adidas Boston 12" },
+    "planning": { "seances": 4, "jours_off": ["lun"], "depuis": "2026-12-21", "pourquoi": "réponses du 18/12", "ecrit_le": "2026-12-18T13:05:00+01:00" },
     "profil": { "recu_le": "2026-12-18T10:05:00+01:00" },
     "seances": {
       "2026-12-17": { "statut": "fait", "realise": "7,2 km · footing à 144 bpm et 6 lignes droites." },

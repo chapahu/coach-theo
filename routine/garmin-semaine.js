@@ -203,7 +203,7 @@ function lireJSON(f, def) { try { return JSON.parse(fs.readFileSync(f, "utf8"));
 function allures() {
   const sport = lireJSON(path.join(DATA, "data", "sport.json"), {}) || {};
   const coach = sport.run || null;
-  if (coach) Run.setShoes(coach.chaussures);
+  if (coach) { Run.setShoes(coach.chaussures); Run.setPlanning(coach.planning); }   // ses paires et son planning
   const T = Run.pickTest(coach), C = Run.compute(T.d, T.t, T.g);
   return { coach, R: C ? C.P : null };   // R null : le coach n'a pas encore fixé les allures de Théo
 }

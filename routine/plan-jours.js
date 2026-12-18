@@ -16,7 +16,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(start || "")) { console.error("Usage : node rout
 
 let coach = null;
 try { coach = JSON.parse(fs.readFileSync(path.join(DATA, "data", "sport.json"), "utf8")).run || null; } catch (e) { /* pas de fichier */ }
-if (coach) Run.setShoes(coach.chaussures);
+if (coach) { Run.setShoes(coach.chaussures); Run.setPlanning(coach.planning); }   // ses paires et son planning (sorties par semaine, jours off)
 const T = Run.pickTest(coach), d = T.d, t = T.t;
 const R = Run.compute(d, t, T.g) || { P: {} };   // sans test du coach : pas d'allure
 const efc = Run.efBpm(coach), ef = efc ? { ...efc, exact: true } : null; // l'EF au cœur, à la cible, comme dans la page

@@ -563,6 +563,16 @@ function cxCarousel() {
 }
 
 // 4. Ta semaine : le volume en couleurs, une ligne par jour (un tap ouvre la fiche du jour)
+// Son planning (run.planning, fixé par le coach d'après ses réponses) : « 3 sorties par semaine · jamais le lundi »
+function runPlanningLine() {
+  const p = obj(runData().planning), n = Math.round(Number(p.seances));
+  const FULL = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+  const days = arr(p.jours_off).map(d => typeof d === "number" ? FULL[d] : FULL.find(x => x.startsWith(str(d).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 3)))).filter(Boolean);
+  const parts = [n >= 2 && n <= 6 ? `${n} sorties par semaine` : "", days.length ? "jamais le " + days.join(", le ").replace(/, le ([^,]+)$/, " ni le $1") : ""].filter(Boolean);
+  if (!parts.length) return "";
+  const when = p.jusqu_au ? ` jusqu'au ${dayMonth(p.jusqu_au)}` : "";
+  return `<b>Ton planning${when}</b> : ${esc(parts.join(" · "))}. Le plan est calé dessus${p.pourquoi ? " (" + esc(str(p.pourquoi).replace(/\.$/, "")) + ")" : ""}.`;
+}
 function cxWeek(today, P, wi) {
   if (wi >= Run.W.length) return "";
   const i = Math.max(0, wi), w = Run.W[i], days = Run.weekSessions(i).map(s => runDay(s.date));
@@ -584,7 +594,7 @@ function cxWeek(today, P, wi) {
     + `<div class="cx-card cx-week"><div class="cx-wsum"><span class="cx-wbig">${fmtNum(done)}</span><span class="cx-tw">km sur ${fmtNum(total, 0)} · ${esc(th)}</span></div>
       <div class="cx-vol">${vol.map(([t, k]) => `<span class="c-${t}" style="flex:${k}"></span>`).join("")}</div>
       <div class="cx-leg">${vol.map(([t]) => `<span><i class="c-${t}"></i>${CX_TN[t]}</span>`).join("")}</div>
-      <div class="cx-wrows">${rows}</div>${agent ? `<div class="cx-wn">${runEfIn(agent)}</div>` : ""}</div>`;
+      <div class="cx-wrows">${rows}</div>${runPlanningLine() ? `<div class="cx-wn">${runPlanningLine()}</div>` : ""}${agent ? `<div class="cx-wn">${runEfIn(agent)}</div>` : ""}</div>`;
 }
 
 // 5. Ta forme : semi prédit (écart à l'objectif), VO2 max, régularité
@@ -734,7 +744,7 @@ function runAllWeeks(open) { runOpenWeeks = new Set(open ? Run.W.map((w, i) => i
 function runPlanPage(today, P, wi) {
   if (runOpenWeeks === null) runOpenWeeks = new Set([Math.max(0, Math.min(wi, Run.W.length - 1))]);
   const kms = Run.W.map((w, i) => runWeekKm(i)), max = Math.max(...kms), col = { p1: "var(--p1)", p2: "var(--p2)", p3: "var(--p3)" };
-  let html = `<p class="cx-intro">${esc(Run.TEXT.intro)}</p>
+  let html = `<p class="cx-intro">${esc(Run.TEXT.intro)}</p>${runPlanningLine() ? `<div class="cx-wnote"><span class="cx-av">C</span><span>${runPlanningLine()}</span></div>` : ""}
     <div class="phb">${Run.TEXT.phases.map(([k, t, d]) => `<div style="background:${col[k]}"><b>${t}</b>${esc(d)}</div>`).join("")}</div>
     <div class="cx-card"><div class="cx-lbl">Volume par semaine (km)</div><div class="vol">${Run.W.map((w, i) => { const k = kms[i];
       return `<div class="c${i === wi ? " now" : ""}" onclick="runOpenWeek(${i})"><div class="t">${Math.round(k)}</div><div class="b" style="height:${(k / max * 96).toFixed(0)}px;background:${col[w.ph]};opacity:${w.rec ? .45 : 1}"></div><div class="n">${w.n}</div></div>`; }).join("")}</div>
@@ -1363,6 +1373,7 @@ async function keepAwake(on) {
 function render() {
   const view = document.getElementById("view");
   Run.setShoes(runData().chaussures);   // ses paires (lues par le coach dans son matériel Garmin)
+  Run.setPlanning(runData().planning);  // son planning : sorties par semaine, jours où il ne court jamais
   const needToken = !DEMO && (askToken || !token() || loadState === "auth");
   let html;
   try {

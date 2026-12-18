@@ -258,7 +258,77 @@
     const w = W[wi];
     return { week: w.n, wi, date: addDays(w.d, s[0]), day: s[0], dayName: DAYS[s[0]], type: s[1], typeName: TYN[s[1]], loc: s[2], text: s[3], km: s[4], shoe: s[5], shoeName: SHN[s[5]] || "", renfo: s[6] || "" };
   }
-  const weekSessions = wi => W[wi] ? W[wi].s.map(s => session(wi, s)) : [];
+  /* ---------- Le planning de Théo (sport.json → run.planning, écrit par le coach) ----------
+     Ses choix qui durent (nombre de sorties par semaine, jours où il ne court jamais) : son plan à lui, affiché
+     comme le plan, sans « ↻ Changée ». Les changements d'un jour (fatigue, empêchement, séance manquée) restent
+     dans run.seances. { seances: 2 à 6, jours_off: ["lun", …] ou [0 = lundi, …], depuis, jusqu_au?, pourquoi }
+     - on garde, dans l'ordre : course, test, sortie longue, qualités (mardi puis jeudi), puis les footings les plus
+       éloignés des séances dures ; les autres deviennent des repos (le renfo du jour reste) ;
+     - une séance gardée sur un jour interdit glisse au jour libre le plus proche (pas collé à une séance dure si
+       possible), avec son renfo ;
+     - les jours avant depuis (et après jusqu_au) gardent le plan. Le texte des séances ne change jamais. */
+  const DAYKEY = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  let PLANNING = null;
+  function setPlanning(p) {
+    PLANNING = null;
+    if (!p || typeof p !== "object") return null;
+    const n = Math.round(Number(p.seances));
+    const off = [...new Set((Array.isArray(p.jours_off) ? p.jours_off : []).map(d => typeof d === "number" ? d
+      : DAYKEY.indexOf(String(d).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 3))))].filter(d => d >= 0 && d <= 6);
+    const max = n >= 2 && n <= 6 ? n : 7;
+    if (max === 7 && !off.length) return null;
+    PLANNING = { seances: max < 7 ? max : null, off: off.sort(), depuis: ISO.test(p.depuis) ? p.depuis : START,
+      jusqu: ISO.test(p.jusqu_au) ? p.jusqu_au : null, pourquoi: typeof p.pourquoi === "string" ? p.pourquoi : "" };
+    return PLANNING;
+  }
+  const isHard = t => t !== "EF" && t !== "OFF";
+  const PRIO = { RACE: 0, TEST: 1, SL: 2, Q: 3, COTE: 3, EF: 9 };
+  function planWeek(wi) {
+    const w = W[wi], P = PLANNING;
+    const rows = w.s.map(r => r.slice());
+    if (!P) return rows;
+    const live = d => { const iso = addDays(w.d, d); return iso >= P.depuis && (!P.jusqu || iso <= P.jusqu); };
+    if (![0, 1, 2, 3, 4, 5, 6].some(live)) return rows;
+    const byDay = Array.from({ length: 7 }, (_, d) => rows.find(r => r[0] === d) || [d, "OFF", "", "Repos", 0, ""]);
+    const rest = r => [r[0], "OFF", "", "Repos", 0, "", r[6] || undefined].filter((x, i) => i < 6 || x);
+    // 1. Le nombre de sorties
+    if (P.seances) {
+      const runs = byDay.filter(r => r[1] !== "OFF");
+      let budget = P.seances - runs.filter(r => !live(r[0])).length;
+      const cand = runs.filter(r => live(r[0]));
+      const hard = cand.filter(r => isHard(r[1])).sort((a, b) => PRIO[a[1]] - PRIO[b[1]] || a[0] - b[0]);
+      const keep = new Set();
+      for (const r of hard) if (budget > 0 || r[1] === "RACE") { keep.add(r[0]); budget--; }
+      let easy = cand.filter(r => !isHard(r[1]));
+      while (budget > 0 && easy.length) {
+        const taken = [...keep, ...runs.filter(r => !live(r[0])).map(r => r[0])];
+        const gap = d => taken.length ? Math.min(...taken.map(t => Math.abs(t - d))) : 7;
+        easy.sort((a, b) => gap(b[0]) - gap(a[0]) || b[4] - a[4] || a[0] - b[0]);
+        keep.add(easy[0][0]); budget--; easy = easy.slice(1);
+      }
+      for (const r of cand) if (!keep.has(r[0])) byDay[r[0]] = rest(r);
+    }
+    // 2. Les jours où il ne court jamais
+    // Une séance dure peut prendre la place d'un footing, qui glisse à son tour (ou saute s'il n'y a plus de place).
+    // La course ne bouge jamais.
+    const put = (r, to) => { const renfo = r[6] || byDay[to][6]; byDay[to] = [to, r[1], r[2], r[3], r[4], r[5]].concat(renfo ? [renfo] : []); };
+    function place(r, from) {
+      const hard = isHard(r[1]);
+      const nearHard = d => [d - 1, d + 1].some(x => x >= 0 && x <= 6 && x !== from && isHard(byDay[x][1]));
+      const ok = d => d !== from && live(d) && !P.off.includes(d) && (byDay[d][1] === "OFF" || (hard && byDay[d][1] === "EF"));
+      const score = d => Math.abs(d - from) + (byDay[d][1] === "EF" ? .5 : 0) + (hard && nearHard(d) ? 2 : 0) - d / 100;
+      const to = [0, 1, 2, 3, 4, 5, 6].filter(ok).sort((a, b) => score(a) - score(b))[0];
+      if (to === undefined) return;   // pas de jour libre : la séance saute
+      const bumped = byDay[to][1] === "EF" ? byDay[to] : null;
+      put(r, to);
+      if (bumped) place(bumped, to);
+    }
+    const moving = byDay.filter(r => r[1] !== "OFF" && r[1] !== "RACE" && live(r[0]) && P.off.includes(r[0])).sort((a, b) => PRIO[a[1]] - PRIO[b[1]]);
+    for (const r of moving) { byDay[r[0]] = [r[0], "OFF", "", "Repos", 0, ""]; place(r, r[0]); }   // le renfo part avec la séance
+    return byDay.filter(r => w.s.some(o => o[0] === r[0]) || r[1] !== "OFF");
+  }
+  const weekSessions = wi => W[wi] ? planWeek(wi).map(s => session(wi, s)) : [];
   function sessionOn(date) {
     const wi = weekIndex(date);
     if (wi < 0 || wi >= W.length) return null;
@@ -383,7 +453,7 @@
   };
 
   const api = {
-    START, RACE, W, DAYS, TYN, SHN, SHOE_ROLES, setShoes, PHN, TEXT, DISTANCES, DEFAULT_TEST, PACE_DEFS,
+    START, RACE, W, DAYS, TYN, SHN, SHOE_ROLES, setShoes, setPlanning, PHN, TEXT, DISTANCES, DEFAULT_TEST, PACE_DEFS,
     addDays, daysBetween, vdot, parseT, fmtT, fmtP, compute, fill, pickTest, EF_BPM_DEFAULT, efBpm, bpmText, cibleText,
     weekKm, weekIndex, weekSessions, sessionOn, renfoOn, actual, efPlaceholder, analysisParts, effortSplits, effortFc,
   };
