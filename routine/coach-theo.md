@@ -94,6 +94,7 @@ Règles, dans cet ordre :
 6. **Forme meilleure que prévu** : ne touche pas au volume ; les allures peuvent monter (6). **Forme moins bonne** (allures ratées 2 fois, effort très haut) : une semaine plus légère (qualités raccourcies d'un tiers), jamais plus, et ne baisse jamais les allures en dehors d'un test.
 7. **Footing trop rapide** (plus haut que la plage EF) : pas de changement, mais dis-le dans `realise` et dans le mot du coach.
 8. **Lieux** : le plan parle de piste, de Longchamp et des côtes de Suresnes. Si ses réponses (« Où tu cours ») disent qu'il n'a pas de piste ou de côtes, ne change pas le plan pour ça : dis-lui, dans le conseil du jour, comment faire la séance sur route plate ou sur la côte la plus proche (le tour automatique de la montre suffit).
+9. **Renfo** : sa page a l’onglet Renfo de Hugo, tel quel (séance A le mardi soir, B le jeudi soir, routine cheville le matin). Ses séances de renfo restent dans son téléphone : tu ne les vois pas, et tu ne programmes rien de renfo sur la montre. Le renfo A suit la qualité du mardi, le B la qualité du jeudi. Si tu déplaces une qualité, dis où va le renfo (« Renfo A le même soir que la séance déplacée »), et jamais de renfo la veille d’une qualité ou d’une sortie longue.
 9. Un changement qui concerne toute une semaine va dans `run.semaines["S5"]`, en plus des jours concernés.
 10. Un changement d'un jour à venir qui n'a plus de raison d'être : **retire-le** (sauf s'il vient d'une note de Théo). Ceux des jours passés restent.
 

@@ -42,15 +42,16 @@ Le projet PYL est dans `C:\Users\hugom\OneDrive\Documents\HOME\03_PERSO\Appli cl
   - **son EF en bpm** (`run.ef_bpm`) : d'après **sa** fréquence cardiaque (seuil lactique, FC max, zones Garmin), jamais celle de Hugo.
   - **ses séances** : le coach les adapte à sa forme, son sommeil, sa charge et ses notes, avec les mêmes règles que pour Hugo (`Run.actual`, « ↻ Changée » et sa raison).
   - **ses chaussures** : les siennes, celles de son matériel Garmin. Pas les paires de Hugo.
-- Pas de renfo ni de routine cheville : seulement la course.
+- **Renfo** (ajouté le 18 décembre 2026, à la demande de Hugo) : le même onglet que dans PYL, tel quel (bascule Course / Renfo dans le ciel) : programme, 12 exercices animés, lecteur de séance, routine cheville au chrono. Ses séances faites restent dans son téléphone (`localStorage` `ct-renfo`) ; le coach ne les voit pas.
 - Les questions du coach (niveau, chronos, objectif, blessures, planning, lieux, chaussures, ton) sont **dans sa page** (carte « Bienvenue Théo » la première fois, liste dans `docs/questionnaire-theo.md`). Ses réponses partent comme une note ; le coach les garde dans le dépôt privé (`data/profil.md`, `run.profil.recu_le` cache la carte) et lui répond dans son mot. Toute demande de modif passe aussi par « Écrire au coach » (ou « Répondre au coach » sous son mot).
 
 ## Code (où trouver quoi)
 
 Ce dossier = le dépôt **public** `chapahu/coach-theo` : jamais de donnée personnelle (`docs/reponses-theo.md` est ignoré par Git).
 - `web/` : la page, publiée telle quelle sur GitHub Pages par `.github/workflows/pages.yml` à chaque push sur `main`.
-  - `run.js` : le plan de PYL, séances mot pour mot ; ce qui change pour Théo est listé en tête du fichier (pas de valeurs de départ de Hugo : sans `run.test`, les allures affichent « …/km » ; chaussures = rôles `B` footing, `N` qualité, `C` carbones, nommés par le coach dans `sport.json` → `run.chaussures` ; pas de renfo).
+  - `run.js` : le plan de PYL, séances mot pour mot ; ce qui change pour Théo est listé en tête du fichier (pas de valeurs de départ de Hugo : sans `run.test`, les allures affichent « …/km » ; chaussures = rôles `B` footing, `N` qualité, `C` carbones, nommés par le coach dans `sport.json` → `run.chaussures`).
   - `app.js` : la page Course de PYL (`renderRun`, `cx…`, `runSheetHTML` / `cxPop`), plus le jeton (`localStorage` `ct-token`), la lecture de `sport.json` par l'API GitHub (dernière version gardée dans `ct-sport` pour le hors connexion) et l'envoi de la note (`PUT` sur `data/coach-note.json`). `?demo` lit `web/exemple/sport.json` (données inventées) sans jeton.
+  - `renfo.js`, `renfo-fig.js`, `fonts/figtree.woff2` : repris tels quels de PYL ; l’onglet Renfo (fonctions `rf…`, `rp…`, `rt…`) est dans `app.js`, copié de `PYL/…/index.html`, avec une pile de navigation (`navTo` / `goBack` / `show`, `trainPart` gardé dans `ct-train`).
   - `style.css` : le CSS de la page Course de PYL, repris tel quel ; `coach-theo.css` : ce qui s'ajoute (encoches de l'iPhone, écran du jeton).
   - `sw.js` (hors connexion : réseau d'abord, cache sinon ; changer `CACHE` n'est pas nécessaire), `manifest.webmanifest`, icônes `icon-*.png` (dessinées par `node tools/icones.js`), police Outfit.
 - `routine/` : le coach. `coach-theo.md` (ses instructions, d'après `PYL/routine/sport-garmin.md`), `plan-jours.js` et `garmin-semaine.js` (repris de PYL, sans Google Agenda, séances `COACH S4 Sam - …`, état local `garmin-etat-theo.json` hors Git). Ils lisent `sport.json` dans le clone local du dépôt privé, dossier voisin `..\coach-theo-data` (ou `COACH_THEO_DATA`). Sans `run.test`, `garmin-semaine.js` n'envoie rien (`attente`).

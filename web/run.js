@@ -5,9 +5,9 @@
      le Garmin de Théo (sport.json → run.test, run.objectif, run.ef_bpm). Sans eux, pas d'allure (« …/km »).
    - les chaussures : des rôles (footing, qualité, carbones), nommés par le coach d'après le matériel Garmin
      de Théo (sport.json → run.chaussures { B, N, C } ; H = l'ancienne paire de qualité de Hugo, lue comme N).
-   - pas de renfo ni de routine cheville : la colonne renfo du plan reste, mais rien ne l'affiche.
+   - le renfo et la routine cheville sont ceux de Hugo, tels quels (renfo.js, onglet Renfo).
    - les textes autour du plan qui parlaient de Hugo (records, Garmin, chaussures, objectif 1h25, Nice-Cannes)
-     sont retirés ou rendus neutres ; les séances, elles, sont mot pour mot (seul « + renfo d'activation » de S15 part).
+     sont retirés ou rendus neutres ; les séances, elles, sont mot pour mot.
    Les changements du coach ne modifient jamais ce plan : ils sont lus dans sport.json (bloc run). */
 (function (root) {
   "use strict";
@@ -221,15 +221,15 @@
       [3, "Q", LG, "2 km EF · 2 × 3 km à {AS} (récup. 2') · 2 km EF", 10, "C"],
       [4, "OFF", "", "Repos", 0, ""],
       [5, "EF", LG, "Footing 30 min + 4 lignes droites", 6, "B"],
-      [6, "SL", LG, "Sortie longue 12 km à {E}, dont 3 km à {AS}", 12, "B"]] },
+      [6, "SL", LG, "Sortie longue 12 km à {E}, dont 3 km à {AS}", 12, "B"]], note: "Renfo : séance A uniquement (allégée), pas de B." },
     { n: "S15", d: "2027-03-01", ph: "p3", th: "Semaine de course", s: [
       [0, "EF", LG, "Footing 30 min à {E}", 6, "B"],
-      [1, "Q", PL, `${ALLER} · 3 × 1000 m à {AS} (récup. 2') · ${RET}`, 10, "N", "A"],
+      [1, "Q", PL, `${ALLER} · 3 × 1000 m à {AS} (récup. 2') · ${RET} + renfo d'activation de 20 min`, 10, "N", "A"],
       [2, "EF", LG, "Footing 30 min à {E}", 6, "B"],
       [3, "EF", LG, "Footing 25 min + 4 lignes droites", 5, "B"],
       [4, "OFF", "", "Repos", 0, ""],
       [5, "EF", LG, "Déblocage : 20 min EF + 3 lignes droites", 4, "C"],
-      [6, "RACE", "Paris", "<b>HOKA SEMI DE PARIS</b>, départ à 9 h. 1er km à +5 s/km, puis {AS}, et on accélère à partir du 18e km si tout va bien", 21.1, "C"]], note: "La veille : pâtes ou riz, dossard épinglé, gel vers le 12e km." },
+      [6, "RACE", "Paris", "<b>HOKA SEMI DE PARIS</b>, départ à 9 h. 1er km à +5 s/km, puis {AS}, et on accélère à partir du 18e km si tout va bien", 21.1, "C"]], note: "La veille : pâtes ou riz, dossard épinglé, gel vers le 12e km. Pas de renfo après mardi." },
   ];
   const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   const TYN = { EF: "Footing", Q: "Qualité", SL: "Sortie longue", TEST: "Test", OFF: "Repos", RACE: "Course", COTE: "Côtes" };
@@ -363,9 +363,10 @@
       ["p3", "3 · Affûtage", "S13–S15 · 15 fév → 7 mars · volume ↓, intensité gardée"]],
     volNote: "Volume en km par semaine, aller-retour piste compris. Clique sur une barre pour ouvrir la semaine. Les semaines plus courtes (S4, S10) sont des semaines de récupération.",
     weekType: [
-      "<b>Lun</b> · Footing EF, Longchamp<br><b>Mar</b> · Qualité 1 sur la piste (VMA)<br><b>Mer</b> · Footing EF",
-      "<b>Jeu</b> · Qualité 2 : seuil ou allure semi à Longchamp, ou côtes<br><b>Ven</b> · Repos complet",
+      "<b>Lun</b> · Footing EF, Longchamp<br><b>Mar</b> · Qualité 1 sur la piste (VMA) + <span class=\"rf A\">Renfo A</span> le soir<br><b>Mer</b> · Footing EF",
+      "<b>Jeu</b> · Qualité 2 : seuil ou allure semi à Longchamp, ou côtes + <span class=\"rf B\">Renfo B</span> le soir<br><b>Ven</b> · Repos complet",
       "<b>Sam</b> · Footing EF + lignes droites<br><b>Dim</b> · Sortie longue (avec des blocs à allure à partir de S7)"],
+    weekTypeNote: "<b>Changement pour le renfo :</b> avec 2 séances de qualité et une sortie longue, chaque jour facile tombe la veille d'un jour dur. Le renfo B passe donc le jeudi, après la qualité 2. Les jours faciles restent faciles, et tu gardes 48 h avant la sortie longue.",
     shoes: [
       "Le coach lit tes paires dans ton matériel Garmin Connect : une <b>paire de footing</b> pour les footings et les sorties longues, une <b>paire de qualité</b> pour la piste, le seuil, les côtes et les tests, et des <b>carbones</b> si tu en as.",
       "<b>Carbones</b> : 1 séance par semaine au maximum, à partir de S7 : les blocs à allure semi du jeudi, puis les répétitions générales de S11 et S13, et la course.",

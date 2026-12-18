@@ -1,9 +1,9 @@
 /* Coach Théo : lecture hors connexion. La page et ses fichiers sont gardés en cache ; en ligne, on prend
    toujours la dernière version (réseau d'abord), hors connexion la dernière reçue. Les données (sport.json,
    API GitHub) ne passent pas par ici : la page garde la dernière version reçue dans localStorage. */
-const CACHE = "coach-theo-v1";
-const FILES = ["./", "index.html", "style.css", "coach-theo.css", "app.js", "run.js", "manifest.webmanifest",
-  "fonts/outfit.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
+const CACHE = "coach-theo-v2";
+const FILES = ["./", "index.html", "style.css", "coach-theo.css", "app.js", "run.js", "renfo.js", "renfo-fig.js", "manifest.webmanifest",
+  "fonts/outfit.woff2", "fonts/figtree.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
