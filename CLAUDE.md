@@ -43,7 +43,7 @@ Le projet PYL est dans `C:\Users\hugom\OneDrive\Documents\HOME\03_PERSO\Appli cl
   - **ses séances** : le coach les adapte à sa forme, son sommeil, sa charge et ses notes, avec les mêmes règles que pour Hugo (`Run.actual`, « ↻ Changée » et sa raison).
   - **ses chaussures** : les siennes, celles de son matériel Garmin. Pas les paires de Hugo.
 - Pas de renfo ni de routine cheville : seulement la course.
-- Petites réponses de Théo utiles au coach (blessures, jours impossibles, chaussures, ton) : `docs/reponses-theo.md`, questions dans `docs/questionnaire-theo.md`. Ce n'est pas bloquant pour commencer.
+- Les questions du coach (niveau, chronos, objectif, blessures, planning, lieux, chaussures, ton) sont **dans sa page** (carte « Bienvenue Théo » la première fois, liste dans `docs/questionnaire-theo.md`). Ses réponses partent comme une note ; le coach les garde dans le dépôt privé (`data/profil.md`, `run.profil.recu_le` cache la carte) et lui répond dans son mot. Toute demande de modif passe aussi par « Écrire au coach » (ou « Répondre au coach » sous son mot).
 
 ## Code (où trouver quoi)
 

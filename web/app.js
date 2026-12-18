@@ -237,9 +237,10 @@ function coachInput(v) {
     b.textContent = s.sentId && !pending ? "Renvoyer" : "Envoyer";
   }
 }
-function coachBlur() { if (runDirty) { runDirty = false; setTimeout(() => { if (document.activeElement?.id !== "coach-txt") render(); }, 0); } }
-// Rendu de la page sans casser une saisie en cours dans la note
-function runRerender() { if (document.activeElement?.id === "coach-txt") runDirty = true; else render(); }
+const typing = () => { const a = document.activeElement; return !!a && (a.id === "coach-txt" || a.classList.contains("ct-q")); };
+function coachBlur() { if (runDirty) { runDirty = false; setTimeout(() => { if (!typing()) render(); }, 0); } }
+// Rendu de la page sans casser une saisie en cours (la note, ou les questions du coach)
+function runRerender() { if (typing()) runDirty = true; else render(); }
 // Texte UTF-8 → base64 (l'API GitHub veut le contenu en base64)
 const b64 = text => { const b = new TextEncoder().encode(text); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 async function putCoachNote(payload) {
@@ -275,6 +276,48 @@ function onCoachNoteSent(ok, msg) {
   runRerender();
 }
 const fmtWhen = iso => { const t = new Date(iso); return isNaN(t) ? "" : `${t.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`; };
+
+/* ---------- Les questions du coach (première fois) ----------
+   Théo y répond dans la page ; ses réponses partent au coach comme une note (data/coach-note.json). Le coach les garde
+   dans le dépôt privé (data/profil.md), s'en sert pour adapter le plan, et répond dans son mot. La carte disparaît une
+   fois les réponses envoyées (ct-questions-envoyees) ou quand le coach les a reçues (run.profil). */
+const QUESTIONS = [
+  ["Ton niveau aujourd'hui", "Depuis quand tu cours ? Combien de sorties et de km par semaine ces dernières semaines ?"],
+  ["Tes chronos", "Tes meilleurs temps récents (5 km, 10 km, semi…) et quand ?"],
+  ["Ton objectif", "Un temps en tête pour le semi, ou tu laisses le coach le fixer ?"],
+  ["Blessures", "Une blessure, ou une douleur qui revient ? Où, depuis quand ?"],
+  ["Ton planning", "Combien de sorties par semaine tu peux faire (le plan en prévoit 6) ? Des jours où tu ne peux jamais courir ?"],
+  ["Où tu cours", "Tu as accès à une piste ? À des côtes ? Tu cours plutôt sur route, en parc, sur tapis ?"],
+  ["Tes chaussures", "Quels modèles, et environ combien de km chacune ? Des carbones ? Elles sont enregistrées dans Garmin Connect ?"],
+  ["Le ton du coach", "Comme celui de Hugo (un coach qui chambre, à la Philippe Lucas), plus doux, ou plus sec ?"],
+  ["Autre chose", "Travail, sommeil, voyages ou courses prévus d'ici mars, ce que tu veux que le coach sache."],
+];
+const Q_KEY = "ct-questions", Q_SENT = "ct-questions-envoyees";
+const qDraft = () => { const a = safeJSON(store.get(Q_KEY)); return Array.isArray(a) ? a.map(str) : []; };
+function qInput(i, v) { const a = qDraft(); a[i] = v; store.set(Q_KEY, JSON.stringify(a)); const b = document.getElementById("q-send"); if (b) b.disabled = !a.some(x => x.trim()); }
+const qDone = () => !!store.get(Q_SENT) || !!obj(runData().profil).recu_le;
+function qSend() {
+  const a = qDraft();
+  if (!a.some(x => x.trim()) || coachSending) return;
+  const texte = "Mes réponses aux questions du coach :\n\n" + QUESTIONS.map(([t, q], i) => `${i + 1}. ${t} : ${q}\n→ ${a[i] && a[i].trim() ? a[i].trim() : "(pas de réponse)"}`).join("\n\n");
+  coachSave({ ...coachState(), texte });
+  store.set(Q_SENT, new Date().toISOString());
+  runPop = null; document.documentElement.classList.remove("rs-lock");
+  coachSend();
+}
+function qBody() {
+  const a = qDraft();
+  return `<p class="cx-help">Le coach a besoin de te connaître pour adapter le plan. Réponds comme tu veux, en quelques mots : tout part d'un coup, et il te répond dans son mot.</p>
+    ${QUESTIONS.map(([t, q], i) => `<label class="ct-ql"><b>${i + 1}. ${esc(t)}</b><span>${esc(q)}</span>
+      <textarea class="ct-q" rows="2" oninput="qInput(${i}, this.value)" onblur="coachBlur()">${esc(a[i] || "")}</textarea></label>`).join("")}
+    <button id="q-send" class="coach-send ct-save" onclick="qSend()" ${a.some(x => x.trim()) ? "" : "disabled"}>Envoyer au coach</button>`;
+}
+// Ouvre la case pour écrire au coach (depuis son mot)
+function replyCoach() {
+  goBack();
+  const t = document.getElementById("coach-txt");
+  if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => t.focus(), 350); }
+}
 
 /* ---------- Course : une page qu'on lit de haut en bas ----------
    Les détails s'ouvrent dans des pop-ups par le bas (runPop) : "conseil", "coach", "eff:AAAA-MM-JJ" (une séance
@@ -584,11 +627,13 @@ function cxNote() {
         return `<li>${m ? `<span class="cx-dchip">${esc(m[1])}</span><span>${runEfIn(m[2])}</span>` : `<span>${runEfIn(x)}</span>`}</li>`; }).join("")}</ul>` : ""}
       ${r.message ? `<div class="cx-msg">${md(r.message)}</div>` : ""}</div>`;
   }
-  return h + cxHead("Une note pour le coach") + `<div class="cx-card cx-write"><p class="cx-help">Sensations, fatigue, contraintes de planning : le coach adapte les séances au prochain passage.</p>${coachNoteHTML()}</div>`;
+  return h + cxHead("Écrire au coach") + `<div class="cx-card cx-write"><p class="cx-help">Une séance à bouger, une contrainte, une sensation : écris-le ici. Le coach adapte tes séances et te répond dans son mot, au prochain passage.</p>${coachNoteHTML()}</div>`;
 }
 
 // Le coach n'est pas encore passé : on le dit en haut, plutôt que des allures vides sans explication
 function cxWaiting() {
+  if (!qDone()) return `<div class="cx-card ct-wait ct-hello"><div class="cx-lbl">Bienvenue Théo</div><p>Avant de démarrer, ton coach a quelques questions : ton niveau, tes chaussures, tes contraintes… Il s'en sert pour fixer ton objectif et adapter le plan.</p>
+    <button class="coach-send ct-save" onclick="runPopSet('questions')">Répondre aux questions du coach</button></div>`;
   if (runTest().src) return "";
   return `<div class="cx-card ct-wait"><div class="cx-lbl">Bientôt</div><p>Le coach n'a pas encore lu ton Garmin. À son premier passage, il fixe ton objectif pour le semi, tes allures et ta zone d'endurance au cœur : les « …/km » se remplissent tout seuls.</p></div>`;
 }
@@ -631,8 +676,10 @@ function runSheetHTML(P) {
   if (runPop === "coach") {
     const c = cxCoachText(), t = cxClock(c.at), d = str(c.at).slice(0, 10);
     const when = t ? (d === today ? (new Date(c.at).getHours() < 12 ? "ce matin, " : "aujourd'hui, ") + t : `${runRel(d).toLowerCase()}, ${t}`) : "";
-    return cxPop(`Le mot du coach${when ? " · " + esc(when) : ""}`, c.hook ? `« ${inline(c.hook)} »` : "Le mot du coach", `<div class="cx-cbody">${md(c.txt)}</div>`);
+    return cxPop(`Le mot du coach${when ? " · " + esc(when) : ""}`, c.hook ? `« ${inline(c.hook)} »` : "Le mot du coach", `<div class="cx-cbody">${md(c.txt)}</div>
+      <button class="coach-send ct-save" onclick="replyCoach()">Répondre au coach</button>`);
   }
+  if (runPop === "questions") return cxPop("Ton coach · première fois", "Ses questions", qBody());
   if (runPop === "conseil") {
     const v = runDay(today), a = runAgent(today);
     return cxPop(`Le conseil du coach · aujourd'hui`, v ? cxSplit(v, P).main : "Le conseil du coach", cxConsBlocks(a));

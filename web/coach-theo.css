@@ -16,3 +16,13 @@ body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .ct-wait p { margin: 6px 0 0 !important; font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* Liens discrets du bas (Actualiser, Changer de jeton) */
 .ct-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+/* Questions du coach (première fois) */
+.ct-hello .coach-send { margin-top: 12px; }
+.ct-ql { display: block; margin-top: 14px; }
+.ct-ql b { display: block; font-size: 14px; }
+.ct-ql span { display: block; font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; line-height: 1.4; }
+.ct-q { width: 100%; font: 500 15px/1.4 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; resize: vertical; }
+.ct-q:focus { outline: none; border-color: var(--accent); }
+.cxp-b > .ct-save { margin: 16px 0 6px; }
+.ct-save { display: block; text-align: center; color: var(--accentInk); font: 600 14px var(--sans); padding: 12px 18px; border-radius: 99px; }
+.ct-save:disabled { color: var(--muted); }
