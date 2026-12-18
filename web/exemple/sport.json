@@ -21,7 +21,7 @@
       "2026-12-15": { "statut": "fait", "realise": "9,1 km · 10 × 200 m en 41 s de moyenne." },
       "2026-12-17": { "statut": "fait", "realise": "7,2 km · footing et 6 lignes droites." },
       "2026-12-19": { "conseil": "Reste à 145 bpm, même si ça te paraît lent.", "conseil_detail": "Pars très doucement les 10 premières minutes.\n\nSi le cœur monte au-dessus de 156, marche 30 secondes." },
-      "2026-12-20": { "statut": "adapté", "changement": "Sortie longue 10 km à 5:40–6:00/km. Pourquoi : tu arrives dans le plan, on ne saute pas directement à 12 km.", "garmin": "Sortie longue 10 km à {E}", "type": "SL", "km": 10 }
+      "2026-12-20": { "statut": "adapté", "changement": "Sortie longue 10 km à 5:40–6:00/km. Pourquoi : tu arrives dans le plan, on ne saute pas directement à 12 km.", "garmin": "Sortie longue 10 km à 145 bpm", "type": "SL", "km": 10 }
     },
     "semaines": { "S4": "Première semaine avec le coach : on reste facile et on apprend à courir au cœur." },
     "reponse": { "note_id": "2026-12-16T18:00:00.000Z", "ecrit_le": "2026-12-16T19:05:00+01:00", "note": "Je ne peux pas courir le dimanche matin.", "changements": ["Dim 20/12 : sortie longue l'après-midi, raccourcie à 10 km."], "message": "Pas de souci, l'après-midi fait très bien l'affaire." }

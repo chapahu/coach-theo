@@ -1,0 +1,90 @@
+{
+  "manifest_version": "0.3",
+  "name": "garmin-theo",
+  "display_name": "Garmin Theo",
+  "version": "0.1.0",
+  "description": "Le compte Garmin Connect de Théo, pour son coach (Coach Théo). Même serveur que Garmin Connect, jetons séparés.",
+  "long_description": "Deuxième copie du serveur Garmin de Hugo, pour le compte de Théo seulement. Ses jetons sont dans C:\\Users\\hugom\\.garminconnect-theo (et la copie base64 dans .garminconnect-theo_base64), jamais dans ceux de Hugo. Première connexion : Théo tape lui-même son e-mail, son mot de passe et son code dans un terminal (voir docs/garmin-theo.md du projet Coach Théo).",
+  "author": {
+    "name": "Alexandre Domingues",
+    "url": "https://github.com/Taxuspt/garmin_mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Taxuspt/garmin_mcp"
+  },
+  "homepage": "https://github.com/Taxuspt/garmin_mcp",
+  "license": "MIT",
+  "keywords": [
+    "garmin",
+    "fitness",
+    "health",
+    "running",
+    "cycling",
+    "training",
+    "garmin-connect"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "garmin_mcp",
+    "mcp_config": {
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "--from",
+        "C:\\Users\\hugom\\mcp\\garmin_mcp",
+        "garmin-mcp"
+      ],
+      "env": {
+        "GARMINTOKENS": "C:\\Users\\hugom\\.garminconnect-theo",
+        "GARMINTOKENS_BASE64": "C:\\Users\\hugom\\.garminconnect-theo_base64"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_activities",
+      "description": "List recent activities with pagination"
+    },
+    {
+      "name": "get_activity",
+      "description": "Get detailed information about a single activity"
+    },
+    {
+      "name": "get_stats",
+      "description": "Get daily health statistics (steps, HR, stress, body battery, sleep)"
+    },
+    {
+      "name": "get_sleep_data",
+      "description": "Get detailed sleep data including stages and score"
+    },
+    {
+      "name": "get_training_readiness",
+      "description": "Get training readiness score and contributing factors"
+    },
+    {
+      "name": "get_hrv_data",
+      "description": "Get heart rate variability data"
+    },
+    {
+      "name": "upload_workout",
+      "description": "Upload a structured workout to Garmin Connect"
+    },
+    {
+      "name": "get_body_composition",
+      "description": "Get body composition measurements"
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
+}
