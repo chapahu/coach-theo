@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "garmin-theo",
   "display_name": "Garmin Theo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Le compte Garmin Connect de Théo, pour son coach (Coach Théo). Même serveur que Garmin Connect, jetons séparés.",
   "long_description": "Deuxième copie du serveur Garmin de Hugo, pour le compte de Théo seulement. Ses jetons sont dans C:\\Users\\hugom\\.garminconnect-theo (et la copie base64 dans .garminconnect-theo_base64), jamais dans ceux de Hugo. Première connexion : Théo tape lui-même son e-mail, son mot de passe et son code dans un terminal (voir docs/garmin-theo.md du projet Coach Théo).",
   "author": {
@@ -34,7 +34,9 @@
         "3.12",
         "--from",
         "C:\\Users\\hugom\\mcp\\garmin_mcp",
-        "garmin-mcp"
+        "python",
+        "-m",
+        "garmin_mcp"
       ],
       "env": {
         "GARMINTOKENS": "C:\\Users\\hugom\\.garminconnect-theo",
